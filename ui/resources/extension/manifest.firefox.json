@@ -24,8 +24,8 @@
     },
     "search-mem": {
       "suggested_key": {
-        "default": "Ctrl+Shift+M",
-        "mac": "Command+Shift+M"
+        "default": "Ctrl+Shift+N",
+        "mac": "Command+Shift+N"
       },
       "description": "Search your mem"
     }
