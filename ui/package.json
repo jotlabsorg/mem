@@ -4,19 +4,21 @@
   "private": true,
   "scripts": {
     "dev:web": "npm run copy-web && shadow-cljs watch web",
-    "build:ext": "npm run copy-ext && shadow-cljs release background content search",
+    "build:chrome:ext": "npm run copy-chrome-ext && shadow-cljs release background content search",
+    "build:firefox:ext": "npm run copy-firefox-ext && shadow-cljs release background content search",
     "build:web": "npm run copy-web && shadow-cljs release web",
     "build": "npm run clean && npm run copy-ext && npm run copy-web && shadow-cljs release background content search web",
     "clean": "rm -rf dist/*",
-    "copy-ext": "mkdir -p dist/extension && cp resources/extension/manifest.json dist/extension/",
+    "copy-chrome-ext": "mkdir -p dist/extension && cp resources/extension/manifest.chrome.json dist/extension/manifest.json",
+    "copy-firefox-ext": "mkdir -p dist/extension && cp resources/extension/manifest.firefox.json dist/extension/manifest.json",
     "copy-web": "mkdir -p dist/web && cp resources/web/index.html dist/web/"
   },
   "devDependencies": {
     "shadow-cljs": "^2.28.0"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "@mozilla/readability": "^0.6.0"
+    "react-dom": "^18.2.0"
   }
 }

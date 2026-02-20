@@ -194,7 +194,9 @@ Build the extension:
 ```sh
 cd mem/ui
 npm install
-npm run build:ext
+# we have these two options available
+npm run build:chrome:ext
+npm run build:firefox:ext
 ```
 
 Load the extension in Chrome: go to `chrome://extensions`, enable Developer mode, click "Load unpacked", and select `mem/ui/dist/extension`.
