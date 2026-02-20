@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "mem",
+  "version": "0.1.0",
+  "description": "Local, searchable memory of your browser tabs",
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+
+  "host_permissions": [
+    "http://127.0.0.1:7745/*"
+  ],
+
+  "commands": {
+    "capture-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Capture current tab to mem"
+    },
+    "search-mem": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+M",
+        "mac": "Command+Shift+M"
+      },
+      "description": "Search your mem"
+    }
+  },
+
+  "background": {
+    "scripts": ["js/bg/main.js"]
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["js/cs/*", "js/search/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
