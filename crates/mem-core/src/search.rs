@@ -112,12 +112,18 @@ pub fn hybrid_search(
 }
 
 fn truncate_snippet(text: &str, max_chars: usize) -> String {
-    if text.len() <= max_chars {
+    let byte_limit = text
+        .char_indices()
+        .nth(max_chars)
+        .map(|(i, _)| i)
+        .unwrap_or(text.len());
+
+    if byte_limit >= text.len() {
         text.to_string()
     } else {
-        let boundary = text[..max_chars]
+        let boundary = text[..byte_limit]
             .rfind(char::is_whitespace)
-            .unwrap_or(max_chars);
+            .unwrap_or(byte_limit);
         format!("{}...", &text[..boundary])
     }
 }

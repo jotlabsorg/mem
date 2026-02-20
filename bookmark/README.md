@@ -34,6 +34,7 @@ Bookmarks with no extractable content (dead links, login walls, PDFs) are skippe
 |---|---|
 | `--dry-run` | List bookmarks without sending anything |
 | `--include-unpinned` | Include bookmarks from unpinned Arc spaces |
+| `--offset N` | Skip first N bookmarks (resume from N+1) |
 | `--limit N` | Import at most N bookmarks |
 | `--delay S` | Seconds between requests (default: 0.5) |
 | `-v, --verbose` | Show debug output including chunk/embedding details |

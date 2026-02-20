@@ -20,6 +20,7 @@ Usage:
 """
 
 import argparse
+import concurrent.futures
 import json
 import logging
 import os
@@ -254,12 +255,20 @@ def main():
         help="list bookmarks without sending to API",
     )
     parser.add_argument(
+        "--offset", type=int, default=0,
+        help="skip the first N bookmarks (resume from N+1)",
+    )
+    parser.add_argument(
         "--limit", type=int, default=0,
         help="max number of bookmarks to import (0 = all)",
     )
     parser.add_argument(
         "--delay", type=float, default=DELAY_BETWEEN_REQUESTS,
-        help=f"seconds between requests (default: {DELAY_BETWEEN_REQUESTS})",
+        help=f"seconds between requests in sequential mode (default: {DELAY_BETWEEN_REQUESTS})",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=5,
+        help="number of parallel workers (1 = sequential, default: 5)",
     )
     parser.add_argument(
         "-v", "--verbose", action="store_true",
@@ -300,6 +309,8 @@ def main():
             unique.append(b)
     bookmarks = unique
 
+    if args.offset > 0:
+        bookmarks = bookmarks[args.offset:]
     if args.limit > 0:
         bookmarks = bookmarks[: args.limit]
 
@@ -311,28 +322,51 @@ def main():
         logging.info("Dry run complete. No requests sent.")
         return
 
-    # Import loop
+    # Import
     ok = 0
     skipped = 0
     failed = 0
+    total = len(bookmarks)
 
-    for i, b in enumerate(bookmarks, 1):
-        logging.info(f"[{i}/{len(bookmarks)}] {b.title[:70]}")
+    def process_bookmark(index: int, b: Bookmark) -> str:
+        logging.info(f"[{index}/{total}] {b.title[:70]}")
         logging.info(f"  {b.url}")
 
         content = fetch_content(b.url)
         if not content or len(content.strip()) < 50:
             logging.warning(f"  skipped (no extractable content)")
-            skipped += 1
-            continue
+            return "skipped"
 
-        if send_to_mem(b.url, b.title, content):
-            ok += 1
-        else:
-            failed += 1
+        return "ok" if send_to_mem(b.url, b.title, content) else "failed"
 
-        if args.delay > 0 and i < len(bookmarks):
-            time.sleep(args.delay)
+    workers = max(1, args.workers)
+
+    if workers == 1:
+        for i, b in enumerate(bookmarks, 1):
+            result = process_bookmark(i, b)
+            if result == "ok":
+                ok += 1
+            elif result == "skipped":
+                skipped += 1
+            else:
+                failed += 1
+            if args.delay > 0 and i < total:
+                time.sleep(args.delay)
+    else:
+        logging.info(f"Running with {workers} parallel workers")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {
+                pool.submit(process_bookmark, i, b): b
+                for i, b in enumerate(bookmarks, 1)
+            }
+            for future in concurrent.futures.as_completed(futures):
+                result = future.result()
+                if result == "ok":
+                    ok += 1
+                elif result == "skipped":
+                    skipped += 1
+                else:
+                    failed += 1
 
     logging.info(f"Done. imported={ok}  skipped={skipped}  failed={failed}")
 
