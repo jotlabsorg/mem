@@ -1,0 +1,35 @@
+{:source-paths ["src"]
+
+ :dependencies [[reagent "1.2.0"]]
+
+ :builds
+ {;; Chrome extension — background service worker
+  :background
+  {:target :browser
+   :output-dir "dist/extension/js/bg"
+   :modules {:main {:init-fn dev.jotlabs.mem.extension.background/init}}
+   :release {:compiler-options {:optimizations :advanced}}
+   :devtools {:after-load dev.jotlabs.mem.extension.background/init}}
+
+  ;; Chrome extension — content script: capture (injected on demand)
+  :content
+  {:target :browser
+   :output-dir "dist/extension/js/cs"
+   :modules {:main {:init-fn dev.jotlabs.mem.extension.capture/init}}
+   :release {:compiler-options {:optimizations :advanced}}}
+
+  ;; Chrome extension — content script: search overlay (injected on demand)
+  :search
+  {:target :browser
+   :output-dir "dist/extension/js/search"
+   :modules {:main {:init-fn dev.jotlabs.mem.extension.search-overlay/init}}
+   :release {:compiler-options {:optimizations :advanced}}}
+
+  ;; Search web UI (Phase 4)
+  :web
+  {:target :browser
+   :output-dir "dist/web/js"
+   :asset-path "/static/js"
+   :modules {:app {:init-fn dev.jotlabs.mem.web.app/init}}
+   :release {:compiler-options {:optimizations :advanced}}
+   :devtools {:after-load dev.jotlabs.mem.web.app/init}}}}

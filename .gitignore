@@ -1,0 +1,29 @@
+# Rust
+/target/
+
+.fastembed_cache/*
+
+# Node / ClojureScript
+ui/node_modules/
+ui/dist/
+ui/.shadow-cljs/
+
+# SQLite database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local

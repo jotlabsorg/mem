@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mem</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a14;
+      --surface: #12121f;
+      --border: #1e1e30;
+      --text: #e0e0e8;
+      --text-dim: #6b6b80;
+      --text-muted: #444458;
+      --accent: #7c3aed;
+      --accent-dim: #5b21b6;
+      --link: #a78bfa;
+      --snippet-bg: #16162a;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .search-container {
+      padding-top: 20vh;
+      transition: padding-top 0.3s ease;
+    }
+
+    .search-container.has-results {
+      padding-top: 48px;
+    }
+
+    .brand {
+      font-size: 14px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .search-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 18px;
+      color: var(--text);
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-bar:focus {
+      border-color: var(--accent);
+    }
+
+    .search-bar::placeholder {
+      color: var(--text-muted);
+    }
+
+    .results {
+      margin-top: 32px;
+      padding-bottom: 80px;
+    }
+
+    .result-card {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: default;
+    }
+
+    .result-card:last-child {
+      border-bottom: none;
+    }
+
+    .result-card.selected {
+      background: var(--surface);
+      margin: 0 -12px;
+      padding: 16px 12px;
+      border-radius: 8px;
+      border-bottom-color: transparent;
+    }
+
+    .result-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .result-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .result-title a:hover {
+      color: var(--link);
+    }
+
+    .result-url {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+    }
+
+    .result-snippet {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .result-snippet b {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .result-note {
+      font-size: 13px;
+      color: var(--accent);
+      font-style: italic;
+      margin-bottom: 4px;
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .result-score {
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 24px;
+      line-height: 1.6;
+    }
+
+    .shortcut-hint {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .expanded-content {
+      background: var(--snippet-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-dim);
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

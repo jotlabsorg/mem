@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/mem-core", "crates/mem-server"]
+resolver = "2"
