@@ -310,6 +310,15 @@ impl Database {
         Ok(rows.collect::<std::result::Result<Vec<_>, _>>()?)
     }
 
+    pub fn artifact_exists_by_url(&self, url: &str) -> Result<bool> {
+        let exists: bool = self.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tab_artifacts WHERE url = ?1)",
+            params![url],
+            |row| row.get(0),
+        )?;
+        Ok(exists)
+    }
+
     pub fn artifact_count(&self) -> Result<i64> {
         let count: i64 = self
             .conn

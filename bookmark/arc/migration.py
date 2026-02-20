@@ -209,8 +209,8 @@ def fetch_content(url: str) -> Optional[str]:
         return None
 
 
-def send_to_mem(url: str, title: str, content: str, note: Optional[str] = None) -> bool:
-    """POST a captured page to the mem API."""
+def send_to_mem(url: str, title: str, content: str, note: Optional[str] = None) -> str:
+    """POST a captured page to the mem API. Returns 'ok', 'exists', or 'failed'."""
     payload = {
         "url": url,
         "title": title,
@@ -228,16 +228,19 @@ def send_to_mem(url: str, title: str, content: str, note: Optional[str] = None) 
         if resp.ok:
             data = resp.json()
             logging.debug(f"  stored id={data.get('id')} chunks={data.get('chunks')}")
-            return True
+            return "ok"
+        elif resp.status_code == 409:
+            logging.debug(f"  already exists, skipping")
+            return "exists"
         else:
             logging.warning(f"  API returned {resp.status_code}: {resp.text[:200]}")
-            return False
+            return "failed"
     except requests.ConnectionError:
         logging.error(f"  Cannot connect to mem API at {API_BASE}. Is the server running?")
-        return False
+        return "failed"
     except Exception as e:
         logging.error(f"  API request failed: {e}")
-        return False
+        return "failed"
 
 
 # --- Main ---
@@ -337,7 +340,8 @@ def main():
             logging.warning(f"  skipped (no extractable content)")
             return "skipped"
 
-        return "ok" if send_to_mem(b.url, b.title, content) else "failed"
+        result = send_to_mem(b.url, b.title, content)
+        return "skipped" if result == "exists" else result
 
     workers = max(1, args.workers)
 

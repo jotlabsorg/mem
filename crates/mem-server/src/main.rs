@@ -11,11 +11,18 @@ use mem_core::{Database, Embedder, SearchResult};
 use serde::{Deserialize, Serialize};
 use tower_http::cors::CorsLayer;
 use tower_http::services::ServeDir;
+use tower_http::trace::TraceLayer;
 use tracing_subscriber::EnvFilter;
 
 struct AppState {
     db: Mutex<Database>,
     embedder: Box<dyn Embedder>,
+}
+
+impl AppState {
+    fn db(&self) -> std::sync::MutexGuard<'_, Database> {
+        self.db.lock().unwrap_or_else(|e| e.into_inner())
+    }
 }
 
 fn db_path() -> PathBuf {
@@ -75,6 +82,7 @@ async fn main() {
         .route("/api/artifacts", get(list_artifacts))
         .nest_service("/static", ServeDir::new(&web_dir))
         .layer(CorsLayer::permissive())
+        .layer(TraceLayer::new_for_http())
         .with_state(state);
 
     let addr = "127.0.0.1:7745";
@@ -108,9 +116,15 @@ async fn capture(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<NewCapture>,
 ) -> Result<Json<CaptureResponse>, (StatusCode, String)> {
-    let db = state.db.lock().map_err(|e| {
-        (StatusCode::INTERNAL_SERVER_ERROR, format!("lock error: {e}"))
-    })?;
+    let db = state.db();
+
+    if db
+        .artifact_exists_by_url(&payload.url)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    {
+        tracing::debug!(url = payload.url, "url already exists, skipping");
+        return Err((StatusCode::CONFLICT, "url already exists".into()));
+    }
 
     let id = db
         .store_artifact(&payload)
@@ -167,9 +181,7 @@ async fn search(
     State(state): State<Arc<AppState>>,
     Query(query): Query<SearchQuery>,
 ) -> Result<Json<SearchResponse>, (StatusCode, String)> {
-    let db = state.db.lock().map_err(|e| {
-        (StatusCode::INTERNAL_SERVER_ERROR, format!("lock error: {e}"))
-    })?;
+    let db = state.db();
 
     let results = mem_core::search::hybrid_search(&db, state.embedder.as_ref(), &query.q, query.limit)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
@@ -195,9 +207,7 @@ async fn list_artifacts(
     State(state): State<Arc<AppState>>,
     Query(query): Query<ListQuery>,
 ) -> Result<Json<ListResponse>, (StatusCode, String)> {
-    let db = state.db.lock().map_err(|e| {
-        (StatusCode::INTERNAL_SERVER_ERROR, format!("lock error: {e}"))
-    })?;
+    let db = state.db();
 
     let artifacts = db
         .list_artifacts(query.limit, query.offset)
